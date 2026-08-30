@@ -12,20 +12,31 @@ let currentFcIndex = 0;
 let currentQuizItem = null;
 let currentSpellingItem = null;
 
-// CHIA GIAI ĐOẠN CHO SPELLING
+// HỆ THỐNG GIAI ĐOẠN ĐỘNG (ADAPTIVE STAGES)
 let spellingConfig = {
-    wordsPerStage: 20,
-    currentStage: 1,
-    totalStages: 1,
-    stagePool: [],
-    currentWordIndex: 0,
-    stageCorrectCount: 0,
-    needRetry: false
+    stageSizes: [5, 7, 10, 12, 15, 20],
+    currentStageIndex: 0,
+    stagesList: [],          
+    currentQueue: [],        
+    wrongQueue: [],          
+    currentIndex: 0,
+    isReviewingMistakes: false,
+    retryCurrentWord: false,
+    onModalCloseCallback: null
 };
 
 document.addEventListener("DOMContentLoaded", async () => {
     await loadFileIndex();
     await loadFileData(activeFileId);
+    
+    // Lắng nghe phím Enter toàn cục khi Modal đang mở
+    window.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('custom-modal');
+        if (modal && modal.classList.contains('active') && e.key === 'Enter') {
+            e.preventDefault();
+            closeCustomModal();
+        }
+    });
 });
 
 async function loadFileIndex() {
@@ -84,11 +95,13 @@ async function loadFileData(fileId) {
         }
     }
 
+    vocabData = shuffleArray(vocabData);
+
     currentFcIndex = 0;
     updateDashboardStats();
     initFlashcard();
     initQuiz();
-    initSpelling(true);
+    initSpellingSystem();
     updateMistakesBadge();
 }
 
@@ -125,6 +138,38 @@ function speakCurrentWord(text = null) {
     const utterance = new SpeechSynthesisUtterance(wordToSpeak);
     utterance.lang = 'en-US';
     window.speechSynthesis.speak(utterance);
+}
+
+function speakSpellingWord() {
+    if (currentSpellingItem) {
+        speakCurrentWord(currentSpellingItem.word);
+    }
+}
+
+// Custom Modal System (Hỗ trợ nút bấm + Enter)
+function showCustomModal(title, message, icon = "🎉", onClose = null) {
+    document.getElementById('modal-icon').innerText = icon;
+    document.getElementById('modal-title').innerText = title;
+    document.getElementById('modal-message').innerText = message;
+    
+    spellingConfig.onModalCloseCallback = onClose;
+    const modal = document.getElementById('custom-modal');
+    modal.classList.add('active');
+    
+    // Tự động focus nút Đồng ý để bấm Enter/Space ăn ngay
+    setTimeout(() => {
+        const btn = document.getElementById('modal-confirm-btn');
+        if (btn) btn.focus();
+    }, 50);
+}
+
+function closeCustomModal() {
+    document.getElementById('custom-modal').classList.remove('active');
+    if (spellingConfig.onModalCloseCallback) {
+        const callback = spellingConfig.onModalCloseCallback;
+        spellingConfig.onModalCloseCallback = null;
+        callback();
+    }
 }
 
 // Flashcard
@@ -175,7 +220,7 @@ function rateFlashcard(rating) {
     nextCard();
 }
 
-// Quiz System
+// Quiz
 function initQuiz(customList = null) {
     const pool = customList || vocabData;
     if(!pool.length) return;
@@ -232,9 +277,9 @@ function checkQuizAnswer(selectedBtn, selectedOption) {
 
 function nextQuizQuestion() { initQuiz(); }
 
-// ==========================================
-// SPELLING SYSTEM (CHIA STAGE + SHUFFLE + RETRY)
-// ==========================================
+// =======================================================
+// SPELLING SYSTEM - ADAPTIVE STAGES & RETRY LOGIC
+// =======================================================
 
 function shuffleArray(array) {
     let arr = [...array];
@@ -245,43 +290,48 @@ function shuffleArray(array) {
     return arr;
 }
 
-function initSpelling(resetStage = true) {
-    if (!vocabData || !vocabData.length) {
-        document.getElementById('spelling-prompt').innerText = "Không có dữ liệu từ vựng";
-        return;
+function initSpellingSystem() {
+    if (!vocabData || !vocabData.length) return;
+
+    let totalWords = [...vocabData];
+    spellingConfig.stagesList = [];
+    let sizeIdx = 0;
+
+    while (totalWords.length > 0) {
+        let chunkSize = spellingConfig.stageSizes[sizeIdx] || 20;
+        let chunk = totalWords.splice(0, chunkSize);
+        spellingConfig.stagesList.push(chunk);
+        if (sizeIdx < spellingConfig.stageSizes.length - 1) sizeIdx++;
     }
 
-    spellingConfig.totalStages = Math.ceil(vocabData.length / spellingConfig.wordsPerStage) || 1;
-
-    if (resetStage) {
-        spellingConfig.currentStage = 1;
-        loadStageData();
-    } else {
-        loadNextWordInStage();
-    }
+    spellingConfig.currentStageIndex = 0;
+    startStage(0);
 }
 
-function loadStageData() {
-    const startIdx = (spellingConfig.currentStage - 1) * spellingConfig.wordsPerStage;
-    const endIdx = startIdx + spellingConfig.wordsPerStage;
-    
-    const rawStageWords = vocabData.slice(startIdx, endIdx);
-    spellingConfig.stagePool = shuffleArray(rawStageWords);
-    
-    spellingConfig.currentWordIndex = 0;
-    spellingConfig.stageCorrectCount = 0;
-    spellingConfig.needRetry = false;
+function startStage(stageIdx) {
+    spellingConfig.currentStageIndex = stageIdx;
+    spellingConfig.currentQueue = [...spellingConfig.stagesList[stageIdx]];
+    spellingConfig.wrongQueue = [];
+    spellingConfig.currentIndex = 0;
+    spellingConfig.isReviewingMistakes = false;
+    spellingConfig.retryCurrentWord = false;
 
-    loadNextWordInStage();
+    renderSpellingWord();
 }
 
-function loadNextWordInStage() {
-    if (!spellingConfig.stagePool.length) return;
+function renderSpellingWord() {
+    let queue = spellingConfig.currentQueue;
+    if (!queue.length) return;
 
-    currentSpellingItem = spellingConfig.stagePool[spellingConfig.currentWordIndex];
+    currentSpellingItem = queue[spellingConfig.currentIndex];
 
-    document.getElementById('spelling-stage-info').innerText = `Giai đoạn ${spellingConfig.currentStage} / ${spellingConfig.totalStages}`;
-    document.getElementById('spelling-stage-progress').innerText = `Đã đúng: ${spellingConfig.stageCorrectCount} / ${spellingConfig.stagePool.length} từ`;
+    let stageNum = spellingConfig.currentStageIndex + 1;
+    let totalStages = spellingConfig.stagesList.length;
+    let statusText = spellingConfig.isReviewingMistakes ? " 🔄 (Sửa câu sai)" : "";
+    
+    document.getElementById('spelling-stage-info').innerText = `Giai đoạn ${stageNum} / ${totalStages}${statusText}`;
+    document.getElementById('spelling-stage-progress').innerText = `Từ ${spellingConfig.currentIndex + 1} / ${queue.length}`;
+    document.getElementById('spelling-wrong-count').innerText = `Sai: ${spellingConfig.wrongQueue.length}`;
 
     document.getElementById('spelling-topic').innerText = currentSpellingItem.topic;
     document.getElementById('spelling-prompt').innerText = currentSpellingItem.meaning;
@@ -305,37 +355,64 @@ function checkSpelling() {
     if (input === target) {
         fb.style.color = "var(--success)";
         
-        if (spellingConfig.needRetry) {
-            fb.innerText = "✨ Tốt lắm! Đã sửa đúng. Chuyển câu tiếp theo...";
-            spellingConfig.needRetry = false;
+        if (spellingConfig.retryCurrentWord) {
+            fb.innerText = "✨ Đã sửa đúng! Chuyển tiếp...";
+            spellingConfig.retryCurrentWord = false;
         } else {
             fb.innerText = "✨ Hoàn toàn chính xác!";
-            spellingConfig.stageCorrectCount++;
         }
 
         setTimeout(() => {
-            if (spellingConfig.stageCorrectCount >= spellingConfig.stagePool.length) {
-                if (spellingConfig.currentStage < spellingConfig.totalStages) {
-                    alert(`🎉 Chúc mừng! Bạn đã ĐẠT ${spellingConfig.stagePool.length}/${spellingConfig.stagePool.length} từ ở Giai đoạn ${spellingConfig.currentStage}. Bấm OK để sang Giai đoạn ${spellingConfig.currentStage + 1}!`);
-                    spellingConfig.currentStage++;
-                    loadStageData();
+            spellingConfig.currentIndex++;
+            let queue = spellingConfig.currentQueue;
+
+            if (spellingConfig.currentIndex >= queue.length) {
+                if (spellingConfig.wrongQueue.length > 0) {
+                    showCustomModal(
+                        "Cần ôn lại câu sai", 
+                        `Bạn đã hoàn thành lượt 1 nhưng có ${spellingConfig.wrongQueue.length} từ bị gõ sai. Hãy gõ lại chính xác các từ này!`, 
+                        "⚠️",
+                        () => {
+                            spellingConfig.currentQueue = shuffleArray([...spellingConfig.wrongQueue]);
+                            spellingConfig.wrongQueue = [];
+                            spellingConfig.currentIndex = 0;
+                            spellingConfig.isReviewingMistakes = true;
+                            renderSpellingWord();
+                        }
+                    );
                 } else {
-                    alert("🏆 BẠN ĐÃ HOÀN THÀNH TẤT CẢ CÁC GIAI ĐOẠN TRONG FILE NÀY!");
-                    spellingConfig.currentStage = 1;
-                    loadStageData();
+                    if (spellingConfig.currentStageIndex < spellingConfig.stagesList.length - 1) {
+                        showCustomModal(
+                            "Xuất Sắc!", 
+                            `Bạn đã vượt qua Giai đoạn ${spellingConfig.currentStageIndex + 1}! Chuẩn bị bước sang Giai đoạn ${spellingConfig.currentStageIndex + 2}.`, 
+                            "🎉",
+                            () => { startStage(spellingConfig.currentStageIndex + 1); }
+                        );
+                    } else {
+                        showCustomModal(
+                            "Chúc Mừng!", 
+                            "Bạn đã hoàn thành toàn bộ tất cả các giai đoạn trong File từ vựng này!", 
+                            "🏆",
+                            () => { initSpellingSystem(); }
+                        );
+                    }
                 }
             } else {
-                spellingConfig.currentWordIndex = (spellingConfig.currentWordIndex + 1) % spellingConfig.stagePool.length;
-                loadNextWordInStage();
+                renderSpellingWord();
             }
         }, 1000);
 
     } else {
         fb.style.color = "var(--danger)";
-        fb.innerText = `❌ Sai rồi! Đáp án chuẩn: "${currentSpellingItem.word}". Hãy gõ lại chính xác để tiếp tục!`;
-        
-        spellingConfig.needRetry = true;
-        
+        fb.innerText = `❌ Sai rồi! Đáp án: "${currentSpellingItem.word}". Gõ lại đúng để đi tiếp!`;
+
+        spellingConfig.retryCurrentWord = true;
+
+        if (!spellingConfig.wrongQueue.some(item => item.id === currentSpellingItem.id)) {
+            spellingConfig.wrongQueue.push(currentSpellingItem);
+            document.getElementById('spelling-wrong-count').innerText = `Sai: ${spellingConfig.wrongQueue.length}`;
+        }
+
         if (!userProgress.wrongList.includes(currentSpellingItem.id)) {
             userProgress.wrongList.push(currentSpellingItem.id);
             saveUserData();
