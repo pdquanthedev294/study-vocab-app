@@ -30,10 +30,10 @@ body { background: var(--bg); color: var(--text); transition: background 0.3s, c
 
 .app-container { display: flex; min-height: 100vh; }
 
-.sidebar { width: 250px; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
-.brand { font-size: 1.25rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 0 12px; }
+.sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.brand { font-size: 1.2rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 0 8px; }
 
-.nav-btn { display: flex; align-items: center; gap: 12px; padding: 12px; border: none; background: transparent; color: var(--muted); border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; text-align: left; width: 100%; transition: all 0.2s; }
+.nav-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none; background: transparent; color: var(--muted); border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; text-align: left; width: 100%; transition: all 0.2s; font-size: 0.88rem; }
 .nav-btn:hover { background: var(--surface-2); color: var(--text); }
 .nav-btn.active { background: var(--primary); color: #fff; }
 
@@ -57,9 +57,8 @@ body { background: var(--bg); color: var(--text); transition: background 0.3s, c
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
 
-/* FLASHCARD FLEX CONTAINER */
+/* FLASHCARD */
 .flashcard-container-flex { display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; max-width: 700px; margin: 0 auto; }
-
 .nav-arrow-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 48px; height: 48px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); transition: all 0.2s ease; flex-shrink: 0; }
 .nav-arrow-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); transform: scale(1.08); }
 
@@ -90,7 +89,29 @@ body { background: var(--bg); color: var(--text); transition: background 0.3s, c
 
 .input-field { width: 100%; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 1rem; margin-bottom: 12px; }
 
-/* MODAL THÔNG BÁO HIỆN ĐẠI */
+/* MATCH GAME */
+.match-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; min-height: 280px; }
+.match-card { background: var(--surface-2); border: 2px solid var(--border); border-radius: var(--radius-sm); padding: 16px 12px; text-align: center; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-size: 0.95rem; }
+.match-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+.match-card.selected { border-color: var(--primary); background: rgba(79, 70, 229, 0.15); }
+.match-card.matched { opacity: 0; pointer-events: none; transform: scale(0.8); }
+
+/* WORD CATCHER ARCADE */
+.catcher-container { position: relative; height: 260px; background: var(--surface-2); border: 2px dashed var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
+.falling-word { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 1.6rem; font-weight: 800; color: var(--primary); background: var(--surface); padding: 8px 20px; border-radius: 20px; box-shadow: var(--shadow); transition: top 0.05s linear; }
+
+/* WORDLE BOARD */
+.wordle-board { display: flex; flex-direction: column; gap: 8px; align-items: center; margin: 16px 0; }
+.wordle-row { display: flex; gap: 8px; }
+.wordle-cell { width: 44px; height: 44px; border: 2px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 800; text-transform: uppercase; background: var(--surface); color: var(--text); }
+.wordle-cell.correct { background: var(--success); color: #fff; border-color: var(--success); }
+.wordle-cell.present { background: var(--warning); color: #fff; border-color: var(--warning); }
+.wordle-cell.absent { background: var(--muted); color: #fff; border-color: var(--muted); }
+
+/* UNSCRAMBLE */
+.scrambled-box { font-size: 2rem; font-weight: 800; letter-spacing: 8px; color: var(--accent); background: var(--surface-2); padding: 20px; border-radius: var(--radius); margin: 20px 0; }
+
+/* MODAL */
 .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 9999; animation: fadeIn 0.2s ease-out; }
 .modal-overlay.active { display: flex; }
 .modal-card { background: var(--surface); border: 1px solid var(--border); padding: 28px; border-radius: var(--radius); width: 90%; max-width: 420px; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); animation: popUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275); }

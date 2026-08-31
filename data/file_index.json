@@ -1,6 +1,15 @@
 [
   { "id": "all", "title": "📚 Tất cả các File (Gộp chung)", "file": "all" },
-  { "id": "file12", "title": "File 12", "file": "data/file12.json" },
-  { "id": "file13", "title": "File 13", "file": "data/file13.json" },
-  { "id": "file01_800_Tu_Vung_Nghe", "title": "File 01 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file01.json" }
+  { "id": "file_12_Luyen_Nghe", "title": "File 12 - Luyện Nghe - Part 03", "file": "data/Luyen_Nghe/Part_03/file12.json" },
+  { "id": "file_13_Luyen_Nghe", "title": "File 13 - Luyện Nghe - Part 03", "file": "data/Luyen_Nghe/Part_03/file13.json" },
+  { "id": "file_01_800_Tu_Vung_Nghe", "title": "File 01 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file01.json" },
+  { "id": "file_02_800_Tu_Vung_Nghe", "title": "File 02 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file02.json" },
+  { "id": "file_03_800_Tu_Vung_Nghe", "title": "File 03 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file03.json" },
+  { "id": "file_04_800_Tu_Vung_Nghe", "title": "File 04 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file04.json" },
+  { "id": "file_05_800_Tu_Vung_Nghe", "title": "File 05 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file05.json" },
+  { "id": "file_06_800_Tu_Vung_Nghe", "title": "File 06 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file06.json" },
+  { "id": "file_07_800_Tu_Vung_Nghe", "title": "File 07 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file07.json" },
+  { "id": "file_08_800_Tu_Vung_Nghe", "title": "File 08 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file08.json" },
+  { "id": "file_09_800_Tu_Vung_Nghe", "title": "File 09 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file09.json" },
+  { "id": "file_10_800_Tu_Vung_Nghe", "title": "File 10 - 800 Từ Vựng Nghe", "file": "data/800_Tu_Vung_Nghe/file10.json" }
 ]
